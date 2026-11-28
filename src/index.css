@@ -1,0 +1,116 @@
+:root {
+  /* Vibrant Minecraft-style Palette */
+  --mc-grass: #5c8e32;
+  --mc-dirt: #866043;
+  --mc-wood: #9c724a;
+  --mc-wood-dark: #66472b;
+  --mc-stone: #787878;
+  --mc-sky: #78a7ff;
+  --mc-sky-cloud: #f0f8ff;
+  --mc-water: #2c68c2;
+  --mc-sand: #dbcfa3;
+  
+  --mc-gold: #fcee4b;
+  --mc-diamond: #4dedf4;
+  --mc-redstone: #e82c2c;
+  --mc-emerald: #17dd62;
+
+  /* UI Tokens */
+  --ui-bg: rgba(33, 33, 33, 0.92);
+  --ui-border: #4a4a4a;
+  --ui-border-light: #6e6e6e;
+  --ui-border-dark: #1e1e1e;
+  --ui-btn-bg: #4a4a4a;
+  --ui-btn-hover: #5c5c5c;
+  --ui-text: #ffffff;
+  --ui-text-muted: #b0b0b0;
+
+  /* Fonts */
+  --font-pixel: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--mc-sky);
+  font-family: var(--font-pixel);
+  color: var(--ui-text);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Minecraft Button Style */
+.mc-button {
+  background: #737373;
+  border-top: 2.5px solid #a6a6a6;
+  border-left: 2.5px solid #a6a6a6;
+  border-right: 2.5px solid #3a3a3a;
+  border-bottom: 2.5px solid #3a3a3a;
+  color: #ffffff;
+  font-family: var(--font-pixel);
+  font-weight: 700;
+  font-size: 14px;
+  padding: 8px 18px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #1e1e1e;
+  transition: all 0.1s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  text-shadow: 1px 1px 0 #2b2b2b;
+}
+
+.mc-button:hover {
+  background: #858585;
+  border-top-color: #bababa;
+  border-left-color: #bababa;
+  transform: translateY(-1px);
+}
+
+.mc-button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #1e1e1e;
+}
+
+.mc-button-primary {
+  background: #2b7a2d;
+  border-top-color: #49b84c;
+  border-left-color: #49b84c;
+  border-right-color: #1a4f1c;
+  border-bottom-color: #1a4f1c;
+}
+
+.mc-button-primary:hover {
+  background: #349637;
+}
+
+/* Minecraft Window Panel */
+.mc-panel {
+  background: rgba(38, 38, 38, 0.96);
+  border-top: 3px solid #636363;
+  border-left: 3px solid #636363;
+  border-right: 3px solid #1a1a1a;
+  border-bottom: 3px solid #1a1a1a;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7);
+  border-radius: 4px;
+}
+
+/* Animations */
+@keyframes floatVoxel {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.animate-voxel-float {
+  animation: floatVoxel 3s ease-in-out infinite;
+}
