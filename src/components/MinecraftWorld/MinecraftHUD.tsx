@@ -13,6 +13,7 @@ interface MinecraftHUDProps {
   onOpenQuickResume: () => void;
   onOpenModal: (id: string) => void;
   onTouchKey?: (key: 'forward' | 'backward' | 'left' | 'right' | 'jump' | 'crouch' | 'sit', pressed: boolean) => void;
+  onZoom?: (delta: number) => void;
 }
 
 export const MinecraftHUD: React.FC<MinecraftHUDProps> = ({
@@ -25,22 +26,18 @@ export const MinecraftHUD: React.FC<MinecraftHUDProps> = ({
   onFastTravel,
   onOpenQuickResume,
   onOpenModal,
-  onTouchKey
+  onTouchKey,
+  onZoom
 }) => {
   const [showWorldMap, setShowWorldMap] = useState(false);
   const [showControlsGuide, setShowControlsGuide] = useState(true);
   const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
     typeof window !== 'undefined' && (window.innerWidth <= 1024 || 'ontouchstart' in window)
   );
-  const [isPortrait, setIsPortrait] = useState(() =>
-    typeof window !== 'undefined' && window.innerWidth <= 1024 && window.innerHeight > window.innerWidth
-  );
-  const [dismissRotate, setDismissRotate] = useState(false);
 
   useEffect(() => {
     const onResize = () => {
       setIsMobileOrTablet(window.innerWidth <= 1024 || 'ontouchstart' in window);
-      setIsPortrait(window.innerWidth <= 1024 && window.innerHeight > window.innerWidth);
     };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
@@ -373,41 +370,6 @@ export const MinecraftHUD: React.FC<MinecraftHUDProps> = ({
         </div>
       )}
 
-      {/* Landscape Orientation Prompt for Portrait Mobile */}
-      {isPortrait && !dismissRotate && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(15, 23, 42, 0.92)',
-            zIndex: 200,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '14px',
-            padding: '24px',
-            textAlign: 'center',
-            pointerEvents: 'auto'
-          }}
-        >
-          <div style={{ fontSize: '36px' }}>📱↻</div>
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '16px', fontWeight: 700, color: '#ffffff' }}>
-            ROTATE TO LANDSCAPE
-          </div>
-          <div style={{ fontSize: '12px', color: '#94a3b8', maxWidth: '260px' }}>
-            For the best Minecraft Open World experience on mobile, please rotate your device horizontally.
-          </div>
-          <button
-            className="mc-button"
-            onClick={() => setDismissRotate(true)}
-            style={{ fontSize: '12px', padding: '8px 16px' }}
-          >
-            Continue Anyway
-          </button>
-        </div>
-      )}
-
       {/* Minecraft PE Touch Controls (Mobile & Tablet) */}
       {isMobileOrTablet && onTouchKey && (
         <>
@@ -464,7 +426,7 @@ export const MinecraftHUD: React.FC<MinecraftHUDProps> = ({
             <div />
           </div>
 
-          {/* Bottom-Right Action Buttons */}
+          {/* Bottom-Right Action & Zoom Buttons */}
           <div
             style={{
               position: 'fixed',
@@ -480,6 +442,20 @@ export const MinecraftHUD: React.FC<MinecraftHUDProps> = ({
               touchAction: 'none'
             }}
           >
+            {onZoom && (
+              <div style={{ display: 'flex', gap: '6px' }}>
+                <button
+                  className="mc-button"
+                  style={{ width: '40px', height: '36px', fontSize: '16px', fontWeight: 700, opacity: 0.88, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                  onClick={() => onZoom(-1.5)}
+                >+</button>
+                <button
+                  className="mc-button"
+                  style={{ width: '40px', height: '36px', fontSize: '16px', fontWeight: 700, opacity: 0.88, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                  onClick={() => onZoom(1.5)}
+                >-</button>
+              </div>
+            )}
             <button
               className="mc-button mc-button-primary"
               style={{ width: '72px', height: '50px', fontSize: '12px', fontWeight: 700, opacity: 0.9, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
