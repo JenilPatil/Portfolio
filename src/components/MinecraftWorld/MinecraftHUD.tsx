@@ -14,7 +14,6 @@ interface MinecraftHUDProps {
   onOpenQuickResume: () => void;
   onOpenModal: (id: string) => void;
   onTouchKey?: (key: 'forward' | 'backward' | 'left' | 'right' | 'jump' | 'crouch' | 'sit', pressed: boolean) => void;
-  onZoom?: (delta: number) => void;
 }
 
 export const MinecraftHUD: React.FC<MinecraftHUDProps> = ({
@@ -28,8 +27,7 @@ export const MinecraftHUD: React.FC<MinecraftHUDProps> = ({
   onFastTravel,
   onOpenQuickResume,
   onOpenModal,
-  onTouchKey,
-  onZoom
+  onTouchKey
 }) => {
   const [showWorldMap, setShowWorldMap] = useState(false);
   const [showControlsGuide, setShowControlsGuide] = useState(true);

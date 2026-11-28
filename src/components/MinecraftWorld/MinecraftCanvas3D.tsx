@@ -537,9 +537,6 @@ export const MinecraftCanvas3D: React.FC = () => {
         soundEnabled={soundEnabled}
         viewPerspective={viewPerspective}
         onToggleSound={handleToggleSound}
-        onZoom={(delta) => {
-          targetCamDistRef.current = Math.max(2.5, Math.min(18.0, targetCamDistRef.current + delta));
-        }}
         onTouchKey={(key, pressed) => {
           if (key === 'sit') {
             if (pressed) isSittingRef.current = !isSittingRef.current;
