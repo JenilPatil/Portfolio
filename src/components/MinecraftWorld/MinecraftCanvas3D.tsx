@@ -23,7 +23,6 @@ export const MinecraftCanvas3D: React.FC = () => {
   const modalStationIdRef = useRef<string | null>(null);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const soundEnabledRef = useRef<boolean>(true);
-  const [playerMapPos, setPlayerMapPos] = useState<{ x: number; z: number; rotY: number }>({ x: 0, z: 30, rotY: 0 });
 
   // Free Roam Character State
   const charPosRef = useRef<THREE.Vector3>(new THREE.Vector3(0, 0.4, 30));
@@ -420,13 +419,6 @@ export const MinecraftCanvas3D: React.FC = () => {
         // Calculate world progress approximation for HUD
         const currentProgress = Math.max(0, Math.min(1, (-charPosRef.current.z + 10) / 200));
         setProgress(currentProgress);
-        if (Math.floor(elapsedTime * 10) !== Math.floor((elapsedTime - delta) * 10)) {
-          setPlayerMapPos({
-            x: charPosRef.current.x,
-            z: charPosRef.current.z,
-            rotY: charRotationRef.current
-          });
-        }
 
         // Update Character Animations & Rig
         const isMoving =

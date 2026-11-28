@@ -22,8 +22,6 @@ export function createVoxelCharacter(): VoxelCharacterRig {
 
   // --- Materials matching the blue-hoodie Minecraft skin ---
   const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c29b, roughness: 0.8 });
-  const hairMat = new THREE.MeshStandardMaterial({ color: 0x3b2314, roughness: 0.9 });
-  const hairDarkMat = new THREE.MeshStandardMaterial({ color: 0x26150a, roughness: 0.9 });
   const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
   const pupilMat = new THREE.MeshBasicMaterial({ color: 0x1e1b18 });
 
