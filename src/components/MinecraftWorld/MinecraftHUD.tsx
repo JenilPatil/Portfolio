@@ -9,6 +9,7 @@ interface MinecraftHUDProps {
   viewPerspective: 'third' | 'first';
   onToggleSound: () => void;
   onTogglePerspective: () => void;
+  onResetView?: () => void;
   onFastTravel: (stationId: string) => void;
   onOpenQuickResume: () => void;
   onOpenModal: (id: string) => void;
@@ -23,6 +24,7 @@ export const MinecraftHUD: React.FC<MinecraftHUDProps> = ({
   viewPerspective,
   onToggleSound,
   onTogglePerspective,
+  onResetView,
   onFastTravel,
   onOpenQuickResume,
   onOpenModal,
@@ -34,13 +36,21 @@ export const MinecraftHUD: React.FC<MinecraftHUDProps> = ({
   const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
     typeof window !== 'undefined' && (window.innerWidth <= 1024 || 'ontouchstart' in window)
   );
+  const [isPortrait, setIsPortrait] = useState(() =>
+    typeof window !== 'undefined' && window.innerWidth <= 1024 && window.innerHeight > window.innerWidth
+  );
 
   useEffect(() => {
     const onResize = () => {
       setIsMobileOrTablet(window.innerWidth <= 1024 || 'ontouchstart' in window);
+      setIsPortrait(window.innerWidth <= 1024 && window.innerHeight > window.innerWidth);
     };
     window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('orientationchange', onResize);
+    };
   }, []);
 
   // Auto-fade controls guide after 9 seconds
@@ -174,6 +184,16 @@ export const MinecraftHUD: React.FC<MinecraftHUDProps> = ({
           >
             <Eye size={14} /> {viewPerspective === 'third' ? '3rd' : '1st'}
           </button>
+          {onResetView && (
+            <button
+              className="mc-button"
+              onClick={onResetView}
+              title="Reset Camera & View"
+              style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px' }}
+            >
+              ↺
+            </button>
+          )}
 
           {/* Help Controls Guide Toggle */}
           <button
@@ -370,6 +390,50 @@ export const MinecraftHUD: React.FC<MinecraftHUDProps> = ({
         </div>
       )}
 
+      {/* Portrait Warning + Quick Resume Button */}
+      {isPortrait && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.95)',
+            zIndex: 200,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '16px',
+            padding: '24px',
+            textAlign: 'center',
+            pointerEvents: 'auto'
+          }}
+        >
+          <div style={{ fontSize: '40px' }}>📱↻</div>
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '16px', fontWeight: 700, color: '#ffffff' }}>
+            ROTATE TO LANDSCAPE
+          </div>
+          <div style={{ fontSize: '13px', color: '#94a3b8', maxWidth: '280px' }}>
+            Please rotate your phone horizontally to explore the 3D Minecraft Open World.
+          </div>
+          <button
+            className="mc-button mc-button-primary"
+            onClick={async () => {
+              try {
+                if (!document.fullscreenElement) {
+                  await document.documentElement.requestFullscreen();
+                }
+                await (screen.orientation as unknown as { lock?: (o: string) => Promise<void> })?.lock?.('landscape');
+              } catch {
+                // Orientation lock not supported on this browser
+              }
+            }}
+            style={{ fontSize: '13px', padding: '10px 20px', display: 'flex', alignItems: 'center', gap: '8px' }}
+          >
+            ⛶ Switch to Landscape
+          </button>
+        </div>
+      )}
+
       {/* Minecraft PE Touch Controls (Mobile & Tablet) */}
       {isMobileOrTablet && onTouchKey && (
         <>
@@ -442,19 +506,24 @@ export const MinecraftHUD: React.FC<MinecraftHUDProps> = ({
               touchAction: 'none'
             }}
           >
-            {onZoom && (
-              <div style={{ display: 'flex', gap: '6px' }}>
-                <button
-                  className="mc-button"
-                  style={{ width: '40px', height: '36px', fontSize: '16px', fontWeight: 700, opacity: 0.88, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                  onClick={() => onZoom(-1.5)}
-                >+</button>
-                <button
-                  className="mc-button"
-                  style={{ width: '40px', height: '36px', fontSize: '16px', fontWeight: 700, opacity: 0.88, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                  onClick={() => onZoom(1.5)}
-                >-</button>
-              </div>
+            {isMobileOrTablet && (
+              <button
+                className="mc-button"
+                title="Fullscreen & Landscape"
+                onClick={async () => {
+                  try {
+                    if (!document.fullscreenElement) {
+                      await document.documentElement.requestFullscreen();
+                    }
+                    await (screen.orientation as unknown as { lock?: (o: string) => Promise<void> })?.lock?.('landscape');
+                  } catch {
+                    // Orientation lock / fullscreen not supported on this browser
+                  }
+                }}
+                style={{ fontSize: '12px', padding: '4px 8px' }}
+              >
+                ⛶
+              </button>
             )}
             <button
               className="mc-button mc-button-primary"

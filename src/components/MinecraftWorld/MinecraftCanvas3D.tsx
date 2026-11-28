@@ -143,7 +143,16 @@ export const MinecraftCanvas3D: React.FC = () => {
     scene.background = new THREE.Color(0x7ec0ee); // Minecraft Sky Blue
     scene.fog = new THREE.FogExp2(0x7ec0ee, 0.0035);
 
-    const camera = new THREE.PerspectiveCamera(55, width / height, 0.5, 750);
+    const camera = new THREE.PerspectiveCamera(
+      window.innerWidth <= 1024 ? 68 : 55,
+      width / height,
+      0.5,
+      750
+    );
+    if (window.innerWidth <= 1024) {
+      targetCamDistRef.current = 7.5;
+      cameraDistRef.current = 7.5;
+    }
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
     renderer.setSize(width, height, false);
@@ -244,6 +253,8 @@ export const MinecraftCanvas3D: React.FC = () => {
       isDraggingRef.current = false;
     };
 
+    let pinchDist = 0;
+
     const handleTouchStart = (event: TouchEvent) => {
       if (modalStationIdRef.current) return;
       const target = event.target as HTMLElement;
@@ -251,11 +262,30 @@ export const MinecraftCanvas3D: React.FC = () => {
       if (event.touches.length === 1) {
         isDraggingRef.current = true;
         prevMousePosRef.current = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+      } else if (event.touches.length === 2) {
+        isDraggingRef.current = false;
+        pinchDist = Math.hypot(
+          event.touches[0].clientX - event.touches[1].clientX,
+          event.touches[0].clientY - event.touches[1].clientY
+        );
       }
     };
 
     const handleTouchMove = (event: TouchEvent) => {
-      if (!isDraggingRef.current || modalStationIdRef.current || event.touches.length !== 1) return;
+      if (modalStationIdRef.current) return;
+      if (event.touches.length === 2) {
+        const newDist = Math.hypot(
+          event.touches[0].clientX - event.touches[1].clientX,
+          event.touches[0].clientY - event.touches[1].clientY
+        );
+        if (pinchDist > 0) {
+          const diff = pinchDist - newDist;
+          targetCamDistRef.current = Math.max(2.5, Math.min(18.0, targetCamDistRef.current + diff * 0.02));
+        }
+        pinchDist = newDist;
+        return;
+      }
+      if (!isDraggingRef.current || event.touches.length !== 1) return;
       const deltaX = event.touches[0].clientX - prevMousePosRef.current.x;
       const deltaY = event.touches[0].clientY - prevMousePosRef.current.y;
       prevMousePosRef.current = { x: event.touches[0].clientX, y: event.touches[0].clientY };
@@ -335,6 +365,7 @@ export const MinecraftCanvas3D: React.FC = () => {
     };
 
     window.addEventListener('resize', handleResize);
+    window.addEventListener('orientationchange', handleResize);
 
     // 9. Main Physics, Animation & Render Loop
     let animationFrameId: number;
@@ -487,6 +518,7 @@ export const MinecraftCanvas3D: React.FC = () => {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('orientationchange', handleResize);
 
       if (container && renderer.domElement) {
         container.removeChild(renderer.domElement);
@@ -516,6 +548,15 @@ export const MinecraftCanvas3D: React.FC = () => {
           }
         }}
         onTogglePerspective={handleTogglePerspective}
+        onResetView={() => {
+          cameraYawRef.current = 0;
+          cameraPitchRef.current = 0.15;
+          const dist = window.innerWidth <= 1024 ? 7.5 : 5.5;
+          targetCamDistRef.current = dist;
+          cameraDistRef.current = dist;
+          isSittingRef.current = false;
+          playClickSound();
+        }}
         onFastTravel={handleFastTravel}
         onOpenQuickResume={() => handleOpenModal('experience')}
         onOpenModal={handleOpenModal}
